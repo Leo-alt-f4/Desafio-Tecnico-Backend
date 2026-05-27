@@ -1,0 +1,14 @@
+{
+  "name": "licenciamento-backend-node",
+  "version": "1.0.0",
+  "description": "Projeto base para desafio tecnico backend Node.js",
+  "main": "src/server.js",
+  "scripts": {
+    "dev": "node --watch src/server.js",
+    "start": "node src/server.js"
+  },
+  "dependencies": {
+    "express": "^4.19.2"
+  },
+  "devDependencies": {}
+}
