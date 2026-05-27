@@ -2,7 +2,8 @@ const express = require("express");
 
 const licencasRoutes = require("./routes/licencasRoutes");
 const resumoRoutes = require("./routes/resumoRoutes");
-const { listarLicencas } = require("./services/licencasService");
+const { listarLicencas, buscarLicencaPorId } = require("./services/licencasService");
+const router = require("./routes/licencasRoutes");
 
 const app = express();
 const port = process.env.PORT || 3000;
@@ -29,6 +30,18 @@ app.get("/licencas", (req, res) => {
   res.json(result);
 });
 
+/*
+  Faz a filtragem por id
+  /licencas/1
+*/
+router.get(":id", (req, res) => {
+  const id = req.params;
+  const licenca = buscarLicencaPorId(id);
+  
+  if (!licenca){
+    return res.status(404).json({erro: "Rota nao encontrada"});
+  }
+})
 
 app.use("/resumo", resumoRoutes);
 

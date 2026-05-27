@@ -17,8 +17,9 @@ function listarLicencas(filtros = {}) {
 }
 
 function buscarLicencaPorId(id) {
-  // TODO: retornar a licenca com o ID informado.
-  return null;
+  const idLicenca = licencas.find(licenca => licenca.id === Number(id))
+
+  return idLicenca || null;
 }
 
 function listarLicencasVencendo(dias) {
