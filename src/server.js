@@ -26,6 +26,7 @@ app.get("/licencas", (req, res) => {
 
   res.json(result)
 });
+app.use("/licencas", licencasRoutes);
 
 /*
   Faz a filtragem por id
@@ -54,7 +55,6 @@ app.get("/licencas/vencendo", (req, res) => {
   return res.json(resultado);
 });
 
-app.use("/licencas", licencasRoutes);
 app.use("/resumo", resumoRoutes);
 
 app.use((req, res) => {
