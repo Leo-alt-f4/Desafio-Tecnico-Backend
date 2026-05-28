@@ -57,9 +57,8 @@ function listarLicencasVencendo(dias) {
 }
 
 function gerarResumo() {
-  // TODO: calcular os valores abaixo usando o array de licencas.
-  return {
-    totalLicencas: 0,
+  const resumo = {
+    totalLicencas: licencas.length,
     porStatus: {
       ativa: 0,
       expirada: 0,
@@ -67,6 +66,21 @@ function gerarResumo() {
     },
     receitaMensalAtiva: 0,
   };
+
+  licencas.forEach(licenca => {
+    const status = licenca.status.toLowerCase();
+
+    if(resumo.porStatus.hasOwnProperty(status)){
+      resumo.porStatus[status]++;
+    }
+
+    if(status === "ativa"){
+      resumo.receitaMensalAtiva += licenca.valorMensal;
+    }
+  });
+  resumo.receitaMensalAtiva = Math.round(resumo.receitaMensalAtiva * 100) / 100;
+
+  return resumo;
 }
 
 module.exports = {
