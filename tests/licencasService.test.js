@@ -1,9 +1,6 @@
-/**
- * Testes automatizados para licencasService.js
- * Usa apenas o módulo nativo `assert` do Node.js — sem dependências externas.
- *
- * Execute com:
- *   node src/tests/licencasService.test.js
+/*
+  Para rodar:
+  node /tests/licencasService.test.js
  */
 
 const assert = require("assert");
