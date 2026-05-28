@@ -32,13 +32,22 @@ app.use("/licencas", licencasRoutes);
   Faz a filtragem por id
   /licencas/1
 */
+/*
+  Faz a filtragem por id
+  /licencas/1
+*/
 app.get("/licencas/:id", (req, res) => {
-  const id = req.params;
-  const licenca = buscarLicencaPorId(id);
+  const { id } = req.params; 
+  
+  // Em vez de buscar puro, pegamos a lista que já vem com o percentual calculado!
+  const todasComPercentual = listarLicencas(); 
+  const licenca = todasComPercentual.find(l => l.id === Number(id));
   
   if (!licenca){
     return res.status(404).json({erro: "Rota nao encontrada"});
   }
+
+  return res.json(licenca); 
 })
 
 /*

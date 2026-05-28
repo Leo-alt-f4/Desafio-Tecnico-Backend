@@ -23,15 +23,20 @@ function listarLicencas(filtros = {}) {
 
   return licencasFiltradas.map(licenca => {
     const calcPercent = ((licenca.canaisEmUso / licenca.quantidadeCanais) * 100).toFixed(2);
-    licenca.percentualUso = Number(calcPercent);
-    return licenca;
+    const licencaComPercentual = Object.assign({}, licenca);
+
+    licencaComPercentual.percentualUso = Number(calcPercent);
+    return licencaComPercentual;
   });
 }
 
 function buscarLicencaPorId(id) {
   const idLicenca = licencas.find(licenca => licenca.id === Number(id))
 
-  return idLicenca || null;
+  if (!idLicenca) return null;
+  const calcPercent = ((idLicenca.canaisEmUso / idLicenca.quantidadeCanais) * 100).toFixed(2);
+  
+  return Object.assign({}, idLicenca, { percentualUso: Number(calcPercent) });
 }
 
 function listarLicencasVencendo(dias) {
@@ -57,7 +62,9 @@ function listarLicencasVencendo(dias) {
     const diasParaExpirar = Math.floor(diffTempo / (1000 * 60 * 60 * 24));
     
     licenca.diasParaExpirar = diasParaExpirar;
-    return licenca
+
+    const calcPercent = ((licenca.canaisEmUso / licenca.quantidadeCanais) * 100).toFixed(2);
+    return licenca, Object.assign({}, licenca, { percentualUso: Number(calcPercent) })
   }).sort((x, y) => x.expiracao.localeCompare(y.expiracao))
 }
 
@@ -69,6 +76,7 @@ function gerarResumo() {
       expirada: 0,
       suspensa: 0,
     },
+    percentualPorStatus: {},
     receitaMensalAtiva: 0,
   };
 
@@ -83,7 +91,16 @@ function gerarResumo() {
       resumo.receitaMensalAtiva += licenca.valorMensal;
     }
   });
-  resumo.receitaMensalAtiva = resumo.receitaMensalAtiva.toFixed(2);
+
+  if (resumo.totalLicencas > 0) {
+    for (const status in resumo.porStatus) {
+      const quantidade = resumo.porStatus[status];
+      const calcPercent = ((quantidade / resumo.totalLicencas) * 100).toFixed(2);
+      resumo.percentualPorStatus[status] = Number(calcPercent);
+    }
+  }
+
+  resumo.receitaMensalAtiva = Number(resumo.receitaMensalAtiva.toFixed(2));
 
   return resumo;
 }
