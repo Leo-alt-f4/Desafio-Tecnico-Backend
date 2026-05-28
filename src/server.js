@@ -2,7 +2,7 @@ const express = require("express");
 
 const licencasRoutes = require("./routes/licencasRoutes");
 const resumoRoutes = require("./routes/resumoRoutes");
-const { listarLicencas, buscarLicencaPorId } = require("./services/licencasService");
+const { listarLicencas, buscarLicencaPorId, listarLicencasVencendo } = require("./services/licencasService");
 const router = require("./routes/licencasRoutes");
 
 const app = express();
@@ -22,12 +22,12 @@ app.get("/health", (req, res) => {
   Faz a listagem de licencas, ele utiliza o sistema mencionado na licencasService
   /licencas?status=ativa&produto=VMS Pro
 */
-app.use("/licencas", licencasRoutes);
-app.get("/licencas", (req, res) => { 
-  const filter = req.query;
-  const result = listarLicencas(filter);
+// app.use("/licencas", licencasRoutes);
+app.use("/licencas", licencasRoutes, (req, res) => { 
+  const filter = req.query
+  const result = listarLicencas(filter)
 
-  res.json(result);
+  res.json(result)
 });
 
 /*
@@ -42,6 +42,21 @@ router.get(":id", (req, res) => {
     return res.status(404).json({erro: "Rota nao encontrada"});
   }
 })
+
+/*
+  Filtra pelo os que estao vencendo e checa se é positivo
+*/
+app.get("/licencas/vencendo", (req, res) => {
+  const dias = req.query.dias === undefined ? 30 : Number(req.query.dias);
+
+  if (!Number.isInteger(dias) || dias < 0) {
+    return res.status(400).json({erro: "O sistema de dias deve ser um numero inteiro positivo"});
+  }
+
+  const resultado = listarLicencasVencendo(dias);
+  return res.json(resultado);
+});
+
 
 app.use("/resumo", resumoRoutes);
 

@@ -23,9 +23,37 @@ function buscarLicencaPorId(id) {
 }
 
 function listarLicencasVencendo(dias) {
-  // TODO: retornar apenas licencas ativas que vencem nos proximos "dias".
-  // O retorno deve incluir o campo calculado "diasParaExpirar".
-  return [];
+  const hoje = new Date();
+
+  hoje.setHours(0, 0, 0, 0);
+
+  return licencas.filter(licenca => {
+    if(licenca.status.toLowerCase() !== "ativa") return false;
+
+    const partes = licenca.expiracao.split("-");
+    const ano = partes[0];
+    const mes = partes[1];
+    const dia = partes[2];
+
+    const dataExpiracao = new Date (ano, mes - 1, dia);
+    const diffTempo = dataExpiracao - hoje;
+
+    const diasParaExpirar = Math.floor(diffTempo / (1000 * 60 * 60 * 24));
+
+    return diasParaExpirar >= 0 && diasParaExpirar <= dias; 
+  }).map(licenca => {
+    const partes = licenca.expiracao.split("-");
+    const ano = partes[0];
+    const mes = partes[1];
+    const dia = partes[2];
+
+    const dataExpiracao = new Date (ano, mes - 1, dia);
+    const diffTempo =  dataExpiracao - hoje;
+    const diasParaExpirar = Math.floor(diffTempo / (1000 * 60 * 60 * 24));
+    
+    licenca.diasParaExpirar = diasParaExpirar;
+    return licenca
+  }).sort((x, y) => x.expiracao.localeCompare(y.expiracao))
 }
 
 function gerarResumo() {
