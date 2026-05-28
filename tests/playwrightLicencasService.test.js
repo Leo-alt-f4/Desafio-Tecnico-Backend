@@ -1,5 +1,9 @@
-const { test, expect } = require("@playwright/test"); 
+/*
+  Para rodar:
+  npx playwright test --headed
+*/
 
+const { test, expect } = require("@playwright/test"); 
 const API_URL = "http://localhost:3000";
 
 test.describe("Testes de Integração da API", () => { 

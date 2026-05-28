@@ -1,7 +1,7 @@
 /*
   Para rodar:
   node /tests/licencasService.test.js
- */
+*/
 
 const assert = require("assert");
 const {listarLicencas, buscarLicencaPorId, listarLicencasVencendo, gerarResumo} = require("../src/services/licencasService");
