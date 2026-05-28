@@ -3,22 +3,28 @@ const licencas = require("../data/licencas");
 function listarLicencas(filtros = {}) {
   const { status, produto, plano, cliente, recurso, renovacaoAuto, esgotandoCanais } = filtros;
 
-  return licencas.filter(licenca => {
-    if(status && licenca.status.toLowerCase() !== status.toLowerCase()) return false;
-    if(produto && licenca.produto.toLowerCase() !== produto.toLowerCase()) return false;
-    if(plano && licenca.plano.toLowerCase() !== plano.toLowerCase()) return false;
-    if(cliente && !licenca.cliente.toLowerCase().includes(cliente.toLowerCase())) return false;
-    if(recurso && !licenca.recursos.some(r => r.toLowerCase() === recurso.toLowerCase())) return false;
-    
-    if(renovacaoAuto !== undefined) {
-      const filtroVF = renovacaoAuto === true || renovacaoAuto === "true";
-      if(licenca.renovacaoAuto !== filtroVF) return false;
-    }
-    if(esgotandoCanais === true || esgotandoCanais === "true"){
-      const taxaUso = licenca.canaisEmUso / licenca.quantidadeCanais;
-      if (taxaUso < 0.9) return false;
-    }
-    return true;
+  const licencasFiltradas = licencas.filter(licenca => {
+  if(status && licenca.status.toLowerCase() !== status.toLowerCase()) return false;
+  if(produto && licenca.produto.toLowerCase() !== produto.toLowerCase()) return false;
+  if(plano && licenca.plano.toLowerCase() !== plano.toLowerCase()) return false;
+  if(cliente && !licenca.cliente.toLowerCase().includes(cliente.toLowerCase())) return false;
+  if(recurso && !licenca.recursos.some(r => r.toLowerCase() === recurso.toLowerCase())) return false;
+  
+  if(renovacaoAuto !== undefined) {
+    const filtroVF = renovacaoAuto === true || renovacaoAuto === "true";
+    if(licenca.renovacaoAuto !== filtroVF) return false;
+  }
+  if(esgotandoCanais === true || esgotandoCanais === "true"){
+    const taxaUso = licenca.canaisEmUso / licenca.quantidadeCanais;
+    if (taxaUso < 0.9) return false;
+  }
+  return true;
+  });
+
+  return licencasFiltradas.map(licenca => {
+    const calcPercent = ((licenca.canaisEmUso / licenca.quantidadeCanais) * 100).toFixed(2);
+    licenca.percentualUso = Number(calcPercent);
+    return licenca;
   });
 }
 
