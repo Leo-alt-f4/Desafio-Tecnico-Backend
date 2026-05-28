@@ -2,7 +2,7 @@ const express = require("express");
 
 const licencasRoutes = require("./routes/licencasRoutes");
 const resumoRoutes = require("./routes/resumoRoutes");
-const { listarLicencas, buscarLicencaPorId, listarLicencasVencendo } = require("./services/licencasService");
+const { listarLicencas, listarLicencasVencendo, listarLicencasAltas} = require("./services/licencasService");
 const router = require("./routes/licencasRoutes");
 
 const app = express();
@@ -26,29 +26,14 @@ app.get("/licencas", (req, res) => {
 
   res.json(result)
 });
-app.use("/licencas", licencasRoutes);
 
 /*
-  Faz a filtragem por id
-  /licencas/1
+  Lista licencas acima de 90%
 */
-/*
-  Faz a filtragem por id
-  /licencas/1
-*/
-app.get("/licencas/:id", (req, res) => {
-  const { id } = req.params; 
-  
-  // Em vez de buscar puro, pegamos a lista que já vem com o percentual calculado!
-  const todasComPercentual = listarLicencas(); 
-  const licenca = todasComPercentual.find(l => l.id === Number(id));
-  
-  if (!licenca){
-    return res.status(404).json({erro: "Rota nao encontrada"});
-  }
-
-  return res.json(licenca); 
-})
+app.get("/licencas/alto-uso", (req, res) => {
+  const resultado = listarLicencasAltas();
+  return res.json(resultado)
+});
 
 /*
   Filtra pelo os que estao vencendo e checa se é positivo
@@ -63,6 +48,24 @@ app.get("/licencas/vencendo", (req, res) => {
   const resultado = listarLicencasVencendo(dias);
   return res.json(resultado);
 });
+
+/*
+  Faz a filtragem por id
+*/
+app.get("/licencas/:id", (req, res) => {
+  const { id } = req.params; 
+  
+  // Em vez de buscar puro, pegamos a lista que já vem com o percentual calculado!
+  const todasComPercentual = listarLicencas(req.query); 
+  const licenca = todasComPercentual.find(l => l.id === Number(id));
+  
+  if (!licenca){
+    return res.status(404).json({erro: "Rota nao encontrada"});
+  }
+  return res.json(licenca); 
+})
+
+app.use("/licencas", licencasRoutes);
 
 app.use("/resumo", resumoRoutes);
 

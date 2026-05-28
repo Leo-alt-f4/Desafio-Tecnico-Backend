@@ -105,9 +105,20 @@ function gerarResumo() {
   return resumo;
 }
 
+function listarLicencasAltas(){
+  return licencas.filter(licenca => {
+    const taxaUso = licenca.canaisEmUso / licenca.quantidadeCanais;
+    return taxaUso > 0.9;
+  }).map(licenca => {
+    const calcPercent = ((licenca.canaisEmUso / licenca.quantidadeCanais) * 100).toFixed(2);
+    return Object.assign({}, licenca, { percentualUso: Number(calcPercent) });
+  })
+}
+
 module.exports = {
   buscarLicencaPorId,
   gerarResumo,
   listarLicencas,
   listarLicencasVencendo,
+  listarLicencasAltas
 };
