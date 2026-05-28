@@ -16,14 +16,11 @@ app.get("/health", (req, res) => {
     time: new Date().toISOString(),
   });
 });
-
-
 /*
   Faz a listagem de licencas, ele utiliza o sistema mencionado na licencasService
   /licencas?status=ativa&produto=VMS Pro
 */
-// app.use("/licencas", licencasRoutes);
-app.use("/licencas", licencasRoutes, (req, res) => { 
+app.get("/licencas", (req, res) => { 
   const filter = req.query
   const result = listarLicencas(filter)
 
@@ -34,7 +31,7 @@ app.use("/licencas", licencasRoutes, (req, res) => {
   Faz a filtragem por id
   /licencas/1
 */
-router.get(":id", (req, res) => {
+app.get("/licencas/:id", (req, res) => {
   const id = req.params;
   const licenca = buscarLicencaPorId(id);
   
@@ -57,7 +54,7 @@ app.get("/licencas/vencendo", (req, res) => {
   return res.json(resultado);
 });
 
-
+app.use("/licencas", licencasRoutes);
 app.use("/resumo", resumoRoutes);
 
 app.use((req, res) => {

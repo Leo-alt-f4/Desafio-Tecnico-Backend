@@ -1,13 +1,19 @@
 const licencas = require("../data/licencas");
 
 function listarLicencas(filtros = {}) {
-  const { status, produto, cliente, recurso, esgotandoCanais } = filtros;
+  const { status, produto, plano, cliente, recurso, renovacaoAuto, esgotandoCanais } = filtros;
 
   return licencas.filter(licenca => {
     if(status && licenca.status.toLowerCase() !== status.toLowerCase()) return false;
     if(produto && licenca.produto.toLowerCase() !== produto.toLowerCase()) return false;
+    if(plano && licenca.plano.toLowerCase() !== plano.toLowerCase()) return false;
     if(cliente && !licenca.cliente.toLowerCase().includes(cliente.toLowerCase())) return false;
-    if(recurso && !licenca.recursos().includes(licenca.toLowerCase())) return false;
+    if(recurso && !licenca.recursos.some(r => r.toLowerCase() === recurso.toLowerCase())) return false;
+    
+    if(renovacaoAuto !== undefined) {
+      const filtroVF = renovacaoAuto === true || renovacaoAuto === "true";
+      if(licenca.renovacaoAuto !== filtroVF) return false;
+    }
     if(esgotandoCanais === true || esgotandoCanais === "true"){
       const taxaUso = licenca.canaisEmUso / licenca.quantidadeCanais;
       if (taxaUso < 0.9) return false;
@@ -30,11 +36,7 @@ function listarLicencasVencendo(dias) {
   return licencas.filter(licenca => {
     if(licenca.status.toLowerCase() !== "ativa") return false;
 
-    const partes = licenca.expiracao.split("-");
-    const ano = partes[0];
-    const mes = partes[1];
-    const dia = partes[2];
-
+    const [ano, mes, dia] = licenca.expiracao.split("-");
     const dataExpiracao = new Date (ano, mes - 1, dia);
     const diffTempo = dataExpiracao - hoje;
 
@@ -42,10 +44,7 @@ function listarLicencasVencendo(dias) {
 
     return diasParaExpirar >= 0 && diasParaExpirar <= dias; 
   }).map(licenca => {
-    const partes = licenca.expiracao.split("-");
-    const ano = partes[0];
-    const mes = partes[1];
-    const dia = partes[2];
+    const [ano, mes, dia] = licenca.expiracao.split("-");
 
     const dataExpiracao = new Date (ano, mes - 1, dia);
     const diffTempo =  dataExpiracao - hoje;
@@ -78,7 +77,7 @@ function gerarResumo() {
       resumo.receitaMensalAtiva += licenca.valorMensal;
     }
   });
-  resumo.receitaMensalAtiva = Math.round(resumo.receitaMensalAtiva * 100) / 100;
+  resumo.receitaMensalAtiva = resumo.receitaMensalAtiva.toFixed(2);
 
   return resumo;
 }
